@@ -42,11 +42,23 @@ window.Game = (function () {
   /* -------------------------------------------------------
      setup
      ------------------------------------------------------- */
+  function detectQuality() {
+    try {
+      const saved = localStorage.getItem('gra.quality');
+      if (saved) return saved;
+    } catch (e) { }
+    const small = Math.min(window.innerWidth, window.innerHeight) < 620;
+    const cores = navigator.hardwareConcurrency || 4;
+    if (small || cores <= 4) return 'medium';
+    return 'high';
+  }
+
   function init() {
     G.canvas = document.getElementById('game');
     G.ctx = G.canvas.getContext('2d');
     G.minimap = document.getElementById('minimap');
     resize();
+    Render.setQuality(detectQuality());
     window.addEventListener('resize', resize);
     bindKeyboard();
   }
@@ -326,6 +338,11 @@ window.Game = (function () {
 
     if (G.state === 'racing' && !G.paused) {
       G.raceTime += dt;
+      // ---- wheel spin (visual)
+      if (G.myCar) {
+        const spd = Math.hypot(G.myCar.vx, G.myCar.vy);
+        G.wheelSpin = (G.wheelSpin || 0) + spd * dt * 0.09;
+      }
       // ---- local prediction
       if (G.myCar && G.track) {
         const steps = Math.min(4, Math.max(1, Math.round(dt / (1 / 30))));
@@ -353,7 +370,9 @@ window.Game = (function () {
         const boosting = G.input.nitro && (mc.nitro || 0) > 0.03 && sp > 60;
         G.boostAmt += ((boosting ? 1 : 0) - G.boostAmt) * Math.min(1, dt * 8);
         const drifting = mc.drift || 0;
-        Render.spawnParticles(mc, dt, boosting, drifting, mc.color);
+        const pr = G.track.project(mc.x, mc.y);
+        const offroad = pr.dist > G.track.halfWidth - 6;
+        Render.spawnParticles(mc, dt, boosting, drifting, mc.color, { offroad });
         RaceAudio.setEngine(Math.min(1, sp / 780), G.input.up ? 1 : 0, boosting);
         RaceAudio.setSkid(Math.min(1, drifting * 0.45));
       }
@@ -375,7 +394,8 @@ window.Game = (function () {
           id: 'me', key: p.id, x: mc.x, y: mc.y, angle: mc.angle,
           c: p.color, k: p.carId, n: p.name,
           steer: mc.steer, brake: G.input.down,
-          glow: G.boostAmt, drift: mc.drift, isMe: true
+          glow: G.boostAmt, drift: mc.drift, isMe: true,
+          spin: G.wheelSpin || 0, vx: mc.vx, vy: mc.vy
         });
       } else {
         const a = p.auth;
@@ -404,13 +424,15 @@ window.Game = (function () {
     Render.draw(G.ctx, G.w, G.h, {
       myCar: myView,
       cars: cars.map(c => ({ ...c, id: c.key })),
-      boosting: G.boostAmt > 0.4
+      boosting: G.boostAmt > 0.4,
+      raceTime: G.raceTime,
+      state: G.state
     }, dt);
 
     // minimap
     if (G.minimap) {
       Render.drawMinimap(G.minimap, G.track, cars.map(c => ({
-        id: c.key, x: c.x, y: c.y, c: c.c
+        id: c.key, x: c.x, y: c.y, c: c.c, angle: c.angle
       })), G.myId);
     }
 
@@ -526,8 +548,21 @@ window.Game = (function () {
     G.state = 'idle';
   }
 
+  function setQuality(level) {
+    try { localStorage.setItem('gra.quality', level); } catch (e) { }
+    Render.setQuality(level);
+    return Render.quality;
+  }
+
+  function cycleQuality() {
+    const order = ['high', 'medium', 'low'];
+    const next = order[(order.indexOf(Render.quality) + 1) % order.length];
+    return setQuality(next);
+  }
+
   return {
     init, bindTouch, loadTrack, start, stop, onRace, onSnapshot,
+    setQuality, cycleQuality,
     togglePause, quit, reset, showResults,
     get myId() { return G.myId; },
     set myId(v) { G.myId = v; if (G.myCar) G.myCar.id = v; },

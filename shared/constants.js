@@ -55,12 +55,14 @@
       halfWidth: 92,
       scale: 1.55,
       theme: {
-        bg: '#0b1020',
-        grass: '#12261f',
+        bg: '#080d1a',
+        bgLight: '#1a2a44',
+        grass: '#16281f',
         grassAlt: '#0f201a',
-        road: '#262b3d',
-        roadEdge: '#3b435e',
-        line: 'rgba(255,255,255,0.55)',
+        road: '#23283a',
+        roadEdge: '#6b7699',
+        line: 'rgba(255,255,255,0.58)',
+        grade: 'sunset',
         sky: ['#1b2140', '#3a2b57', '#7b3f6b']
       },
       start: 0,
@@ -81,12 +83,14 @@
       halfWidth: 84,
       scale: 1.75,
       theme: {
-        bg: '#2a140b',
-        grass: '#4a2413',
-        grassAlt: '#3d1d0f',
-        road: '#3a3226',
-        roadEdge: '#6b5a3e',
-        line: 'rgba(255,236,180,0.5)',
+        bg: '#1d0d07',
+        bgLight: '#5a2b12',
+        grass: '#542814',
+        grassAlt: '#40200f',
+        road: '#2b2f3d',
+        roadEdge: '#8d96ad',
+        line: 'rgba(255,236,180,0.55)',
+        grade: 'canyon',
         sky: ['#1d0f08', '#4a2413', '#a4562a']
       },
       start: 0,
@@ -105,12 +109,15 @@
       halfWidth: 80,
       scale: 1.8,
       theme: {
-        bg: '#05030f',
-        grass: '#0a0a1e',
-        grassAlt: '#0d0d28',
-        road: '#20203c',
-        roadEdge: '#3a3aff',
-        line: 'rgba(80,255,255,0.55)',
+        bg: '#04030c',
+        bgLight: '#1a1050',
+        grass: '#0b0b26',
+        grassAlt: '#0d0d33',
+        road: '#1e2138',
+        roadEdge: '#4a4aff',
+        line: 'rgba(80,255,255,0.62)',
+        grade: 'neon',
+        night: true,
         sky: ['#05030f', '#151047', '#3b1a7a']
       },
       start: 0,
@@ -118,6 +125,33 @@
         cx: 1480, cy: 1090,
         waves: [[1, 40, 2.2], [2, 95, 0.3], [3, 70, 1.2], [5, 30, 2.0], [7, 20, 0.6]],
         base: 650
+      }
+    },
+
+    night: {
+      id: 'night',
+      name: 'Night Run',
+      nameFa: 'شب‌گرد',
+      laps: 3,
+      halfWidth: 92,
+      scale: 1.5,
+      theme: {
+        bg: '#03040c',
+        bgLight: '#131a3a',
+        grass: '#0a0f1c',
+        grassAlt: '#0c1220',
+        road: '#20253a',
+        roadEdge: '#6ef0ff',
+        line: 'rgba(255,255,255,0.7)',
+        grade: 'night',
+        night: true,
+        sky: ['#03040c', '#0d1430', '#232a55']
+      },
+      start: 0,
+      radial: {
+        cx: 1480, cy: 1090,
+        waves: [[2, 66, 0.8], [3, 74, 2.0], [4, 34, 1.1], [6, 20, 2.8], [8, 11, 0.4]],
+        base: 760
       }
     }
   };

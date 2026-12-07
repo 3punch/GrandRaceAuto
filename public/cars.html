@@ -18,8 +18,10 @@
   .car{background:linear-gradient(180deg,#141b30,#0e1424);border:1px solid rgba(120,150,255,.18);
     border-radius:16px;padding:8px 8px 6px;display:flex;flex-direction:column;align-items:center;
     position:relative;overflow:hidden}
-  .car::before{content:'';position:absolute;inset:auto 0 0 0;height:46%;
-    background:radial-gradient(ellipse at 50% 100%,rgba(45,224,255,.13),transparent 70%)}
+  .car::before{content:'';position:absolute;inset:auto 0 0 0;height:52%;
+    background:radial-gradient(ellipse at 50% 100%,rgba(45,224,255,.18),transparent 72%)}
+  .car::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,255,255,.07),transparent 42%)}
   .car canvas{width:100%;max-width:190px;height:auto;position:relative}
   .car .nm{font-size:13px;font-weight:800;margin-top:2px;position:relative}
   .car .en{font-size:10px;color:var(--muted);position:relative}
@@ -72,15 +74,27 @@
       const color = COLOR[m.id] || PALETTE[m.id % PALETTE.length];
       ctx.clearRect(0, 0, cv.width, cv.height);
       // floor glow
-      const g = ctx.createRadialGradient(190, 175, 8, 190, 175, 120);
-      g.addColorStop(0, 'rgba(45,224,255,.20)');
+      // ground glow + soft shadow pool under the car
+      const g = ctx.createRadialGradient(190, 185, 8, 190, 185, 135);
+      g.addColorStop(0, 'rgba(45,224,255,.26)');
+      g.addColorStop(0.5, 'rgba(90,120,255,.08)');
       g.addColorStop(1, 'rgba(45,224,255,0)');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.save();
+      ctx.globalAlpha = 0.5;
+      const sh = ctx.createRadialGradient(192, 178, 4, 192, 178, 96);
+      sh.addColorStop(0, 'rgba(0,0,0,.55)');
+      sh.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sh;
+      ctx.beginPath();
+      ctx.ellipse(192, 178, 100, 30, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
       ctx.translate(190, 130);
       ctx.rotate(-0.12);
-      ctx.scale(4.0, 4.0);
+      ctx.scale(4.2, 4.2);
       CarSprites.draw(ctx, m.id, color, {});
       ctx.restore();
     }
