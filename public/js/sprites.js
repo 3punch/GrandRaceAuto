@@ -65,7 +65,7 @@ window.CarSprites = (function () {
     return `rgb(${r},${g},${b})`;
   }
 
-  function drawWheels(ctx, wheelX, hw, wheelW, steer) {
+  function drawWheels(ctx, wheelX, hw, wheelW, steer, spin) {
     ctx.save();
     ctx.fillStyle = '#0b0c13';
     [[wheelX, -hw, steer], [wheelX, hw, steer], [-wheelX, -hw, 0], [-wheelX, hw, 0]]
@@ -75,10 +75,19 @@ window.CarSprites = (function () {
         ctx.rotate(rot * 0.42);
         roundRect(ctx, -wheelW / 2, -2.5, wheelW, 5.0, 1.8);
         ctx.fill();
-        // hub highlight so the wheels read at gameplay scale
-        ctx.fillStyle = 'rgba(196,204,222,.30)';
-        roundRect(ctx, -wheelW * 0.20, -1.1, wheelW * 0.40, 2.2, 0.9);
+        // rim (spins with speed)
+        ctx.fillStyle = 'rgba(198,206,226,.34)';
+        roundRect(ctx, -wheelW * 0.24, -1.15, wheelW * 0.48, 2.3, 0.9);
         ctx.fill();
+        ctx.strokeStyle = 'rgba(240,246,255,.35)';
+        ctx.lineWidth = 0.55;
+        for (let k = 0; k < 3; k++) {
+          const a = spin + k * (Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(-Math.cos(a) * wheelW * 0.22, -Math.sin(a) * 1.15);
+          ctx.lineTo(Math.cos(a) * wheelW * 0.22, Math.sin(a) * 1.15);
+          ctx.stroke();
+        }
         ctx.fillStyle = '#0b0c13';
         ctx.restore();
       });
@@ -109,6 +118,7 @@ window.CarSprites = (function () {
     const glow = opts.glow || 0;
 
     const frontX = hl;
+    const number = (m.id * 7 + 3) % 99 + 1;      // stable race number per model
     const rearX = -hl;
     const frontW = hw * (m.front != null ? m.front : 0.8);
     const rearW = hw * (m.rear != null ? m.rear : 0.92);
@@ -124,7 +134,7 @@ window.CarSprites = (function () {
     ctx.restore();
 
     // ---------- wheels
-    drawWheels(ctx, hl * m.wheelX, hw - 0.5, 8 * (m.wheelW || 1), steer);
+    drawWheels(ctx, hl * m.wheelX, hw - 0.5, 8 * (m.wheelW || 1), steer, opts.spin || 0);
 
     // ---------- body: straight flanks, flat tail, tapered nose
     const noseTaper = Math.min(hl * 0.34, frontW * 1.15);
@@ -296,6 +306,31 @@ window.CarSprites = (function () {
       ctx.lineTo(frontX - 3.8, y);
       ctx.stroke();
     }
+
+    // ---------- racing number roundel on the bonnet
+    const rndY = 0;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(hl * 0.52, rndY, hw * 0.40, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(248,250,255,.92)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.35)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.fillStyle = '#12161f';
+    ctx.font = 'bold 7.4px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(number), hl * 0.52, rndY + 0.4);
+    ctx.restore();
+
+    // ---------- door livery stripe
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(-hl * 0.20, -hw * 0.98, hl * 0.34, 1.6);
+    ctx.fillRect(-hl * 0.20, hw * 0.98 - 1.6, hl * 0.34, 1.6);
+    ctx.restore();
 
     // ---------- wing mirrors
     ctx.fillStyle = shade(color, -16);

@@ -603,6 +603,17 @@
       UI.show('lobby');
       if (A.isHost) Net.send('room:restart');
     };
+    const qBtn = $('#btn-quality');
+    const qLabel = { high: '✨ گرافیک: بالا', medium: '✨ گرافیک: متوسط', low: '⚡ گرافیک: سریع' };
+    if (qBtn) {
+      qBtn.textContent = qLabel[Render.quality] || qLabel.high;
+      qBtn.onclick = () => {
+        const q = Game.cycleQuality();
+        qBtn.textContent = qLabel[q] || qLabel.high;
+        UI.toast('کیفیت گرافیک: ' + (q === 'high' ? 'بالا' : q === 'medium' ? 'متوسط' : 'سریع'));
+      };
+    }
+
     $('#btn-sound').onclick = (e) => {
       const on = RaceAudio.toggle();
       e.currentTarget.textContent = on ? '🔊 صدا: روشن' : '🔇 صدا: خاموش';

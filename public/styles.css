@@ -352,3 +352,96 @@ body.touch .nitro{height:74px;width:20px}
 .gallery-link{display:block;text-align:center;margin-top:10px;font-size:12px;color:var(--accent2);
   text-decoration:none;opacity:.9}
 .gallery-link:hover{opacity:1;text-decoration:underline}
+
+/* =========================================================
+   GRAPHICS v2 — glossy HUD, neon gauges, better overlays
+   ========================================================= */
+.hud-box{
+  background:linear-gradient(180deg,rgba(22,30,54,.82),rgba(8,12,24,.72));
+  border:1px solid rgba(150,200,255,.22);
+  box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14);
+  border-radius:14px;
+}
+.hud-box b{letter-spacing:.02em;text-shadow:0 0 14px rgba(120,210,255,.35)}
+.hud-top .place{
+  background:linear-gradient(180deg,rgba(60,44,10,.85),rgba(20,14,4,.8));
+  border-color:rgba(255,207,58,.42);
+  box-shadow:0 8px 26px rgba(255,170,40,.22), inset 0 1px 0 rgba(255,240,180,.3);
+}
+.hud-top .place span{text-shadow:0 0 18px rgba(255,207,58,.65)}
+
+/* speedometer */
+.speedo{filter:drop-shadow(0 10px 26px rgba(0,0,0,.55))}
+.speedo::before{
+  content:'';position:absolute;inset:8%;border-radius:50%;
+  background:radial-gradient(circle at 50% 40%,rgba(28,40,70,.92),rgba(6,10,20,.95));
+  border:1px solid rgba(140,200,255,.22);
+  box-shadow:inset 0 2px 6px rgba(255,255,255,.10), inset 0 -8px 20px rgba(0,0,0,.7);
+}
+.speedo-num b{
+  background:linear-gradient(180deg,#ffffff,#9fe6ff 55%,#3ba7ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 16px rgba(70,200,255,.55));
+}
+.arc-fg{filter:drop-shadow(0 0 10px rgba(45,224,255,.85))}
+.gear{
+  background:rgba(255,207,58,.12);border:1px solid rgba(255,207,58,.35);
+  padding:1px 10px;border-radius:99px;
+}
+
+/* nitro bar */
+.nitro{
+  background:linear-gradient(180deg,rgba(16,22,40,.9),rgba(6,10,20,.92));
+  border-color:rgba(140,200,255,.28);
+  box-shadow:inset 0 0 12px rgba(0,0,0,.6), 0 6px 18px rgba(0,0,0,.4);
+}
+.nitro-fill{
+  background:linear-gradient(0deg,#2647ff,#2de0ff 55%,#bdf7ff);
+  box-shadow:0 0 22px rgba(80,210,255,.85);
+}
+.nitro:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,transparent 1px 9px);pointer-events:none}
+
+/* minimap frame */
+.minimap-wrap{
+  border-color:rgba(140,200,255,.28);
+  box-shadow:0 10px 26px rgba(0,0,0,.5), inset 0 0 22px rgba(20,120,255,.12);
+}
+/* position list */
+.pos-row{
+  background:linear-gradient(90deg,rgba(16,22,40,.75),rgba(8,12,24,.55));
+  border-color:rgba(140,200,255,.16);
+  box-shadow:0 4px 14px rgba(0,0,0,.35);
+}
+.pos-row.me{
+  border-color:rgba(45,224,255,.6);
+  background:linear-gradient(90deg,rgba(45,224,255,.22),rgba(10,18,32,.6));
+  box-shadow:0 0 18px rgba(45,224,255,.28);
+}
+
+/* big messages & countdown */
+.big-msg{font-size:clamp(30px,7vw,74px);letter-spacing:.04em}
+.big-msg.show{text-shadow:0 0 30px rgba(255,255,255,.45),0 0 70px rgba(255,80,120,.55)}
+.countdown span{
+  background:linear-gradient(180deg,#fff,#ffd0d8 45%,#ff2d55);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 40px rgba(255,45,85,.8));
+}
+
+/* overlays / modals */
+.overlay{background:radial-gradient(circle at 50% 40%,rgba(20,30,60,.72),rgba(3,5,12,.9))}
+.modal{
+  background:linear-gradient(180deg,rgba(24,32,56,.96),rgba(10,14,26,.96));
+  border:1px solid rgba(150,200,255,.22);
+  box-shadow:0 30px 80px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.10);
+}
+.res-row{background:linear-gradient(90deg,rgba(30,40,68,.75),rgba(14,19,34,.6))}
+.res-row .rbar{box-shadow:0 0 12px currentColor}
+#btn-again,#btn-start,#btn-create{
+  background:linear-gradient(135deg,#ff2d55,#ff8a3d 70%,#ffc14d);
+  box-shadow:0 14px 34px rgba(255,80,100,.38), inset 0 1px 0 rgba(255,255,255,.35);
+}
+
+/* car gallery cards a touch richer */
+.track img,.track canvas{filter:saturate(1.12) contrast(1.05)}
+.track.on{box-shadow:0 0 0 2px rgba(45,224,255,.55),0 14px 34px rgba(45,224,255,.28)}
+.car-card.on{box-shadow:0 0 0 2px rgba(45,224,255,.55),0 14px 34px rgba(45,224,255,.24)}
