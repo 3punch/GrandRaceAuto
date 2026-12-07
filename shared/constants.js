@@ -1,0 +1,130 @@
+/* =========================================================
+   Grand Race Auto — shared constants & track data
+   Loaded both by the Node server and by the browser.
+   ========================================================= */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.GR = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  const TICK_RATE = 30;              // physics ticks per second
+  const SNAPSHOT_RATE = 20;          // network snapshots per second
+  const STEP = 1 / TICK_RATE;
+
+  const CAR = {
+    length: 46,                      // px
+    halfLength: 23,
+    halfWidth: 12,
+    mass: 1,
+    enginePower: 760,
+    reversePower: 330,
+    maxSpeed: 760,                   // px / second
+    brakePower: 900,
+    rollingFriction: 2.4,
+    airFriction: 0.0016,
+    steerBase: 2.75,                 // rad/s  at reference speed
+    steerSpeedRef: 330,
+    gripFront: 118,                  // lateral grip (px/s^2-ish), tuned for feel
+    gripRear: 96,
+    boostTopSpeed: 1.28,
+    boostThrust: 1.8
+  };
+
+  const TRACK_HALF_WIDTH = 86;       // road half width in px
+  const WALL_RESTITUTION = 0.32;
+  const LAPS_DEFAULT = 3;
+  const MAX_PLAYERS = 8;
+  const NAME_MAX = 14;
+
+  const PALETTE = [
+    '#ff3b3b', '#29a3ff', '#ffd23b', '#3bff8b', '#ff7b29',
+    '#c05bff', '#ff4fd8', '#25e3d6', '#b6ff3b', '#ffffff'
+  ];
+
+  /* ---------------------------------------------------------
+     TRACKS
+     Centerline points are in world coordinates.
+     start is the distance along the centerline where the
+     start / finish line lives.
+     --------------------------------------------------------- */
+  const TRACKS = {
+    sunset: {
+      id: 'sunset',
+      name: 'Sunset Circuit',
+      nameFa: 'پیست غروب',
+      laps: 3,
+      halfWidth: 92,
+      scale: 1.55,
+      theme: {
+        bg: '#0b1020',
+        grass: '#12261f',
+        grassAlt: '#0f201a',
+        road: '#262b3d',
+        roadEdge: '#3b435e',
+        line: 'rgba(255,255,255,0.55)',
+        sky: ['#1b2140', '#3a2b57', '#7b3f6b']
+      },
+      start: 0,
+      // smooth, flowing circuit
+      points: [
+        [760, 1750], [1500, 1740], [2080, 1660], [2470, 1420],
+        [2620, 1080], [2440, 790], [2030, 700], [1730, 900],
+        [1450, 1000], [1130, 880], [860, 640], [520, 560],
+        [260, 760], [230, 1080], [420, 1330], [760, 1750]
+      ]
+    },
+
+    canyon: {
+      id: 'canyon',
+      name: 'Canyon Rush',
+      nameFa: 'دره سرعت',
+      laps: 3,
+      halfWidth: 84,
+      scale: 1.75,
+      theme: {
+        bg: '#2a140b',
+        grass: '#4a2413',
+        grassAlt: '#3d1d0f',
+        road: '#3a3226',
+        roadEdge: '#6b5a3e',
+        line: 'rgba(255,236,180,0.5)',
+        sky: ['#1d0f08', '#4a2413', '#a4562a']
+      },
+      start: 0,
+      radial: {
+        cx: 1460, cy: 1080,
+        waves: [[1, 70, 0.4], [2, 120, 1.9], [3, 55, 0.7], [4, 30, 2.4], [5, 26, 0.2]],
+        base: 640
+      }
+    },
+
+    neon: {
+      id: 'neon',
+      name: 'Neon Harbor',
+      nameFa: 'بندر نئون',
+      laps: 4,
+      halfWidth: 80,
+      scale: 1.8,
+      theme: {
+        bg: '#05030f',
+        grass: '#0a0a1e',
+        grassAlt: '#0d0d28',
+        road: '#20203c',
+        roadEdge: '#3a3aff',
+        line: 'rgba(80,255,255,0.55)',
+        sky: ['#05030f', '#151047', '#3b1a7a']
+      },
+      start: 0,
+      radial: {
+        cx: 1480, cy: 1090,
+        waves: [[1, 40, 2.2], [2, 95, 0.3], [3, 70, 1.2], [5, 30, 2.0], [7, 20, 0.6]],
+        base: 650
+      }
+    }
+  };
+
+  return {
+    TICK_RATE, SNAPSHOT_RATE, STEP, CAR, TRACKS,
+    TRACK_HALF_WIDTH, WALL_RESTITUTION, LAPS_DEFAULT,
+    MAX_PLAYERS, NAME_MAX, PALETTE
+  };
+});

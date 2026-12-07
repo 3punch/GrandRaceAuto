@@ -1,0 +1,19 @@
+{
+  "name": "grandraceauto",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Grand Race Auto - online multiplayer top-down racing game",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "qrcode-generator": "^2.0.4",
+    "socket.io": "^4.7.5"
+  }
+}
