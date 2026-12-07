@@ -313,7 +313,7 @@ class GameServer {
     return {
       name: sanitizeName(s.name),
       color: /^#[0-9a-f]{6}$/i.test(s.color || '') ? s.color : C.PALETTE[(Math.random() * C.PALETTE.length) | 0],
-      carId: clamp(parseInt(s.carId, 10) || 0, 0, 7)
+      carId: clamp(parseInt(s.carId, 10) || 0, 0, 15)
     };
   }
 
@@ -476,7 +476,7 @@ class GameServer {
         const p = room.players.get(socket.id);
         if (p) {
           if (opts.color) p.color = /^#[0-9a-f]{6}$/i.test(opts.color) ? opts.color : p.color;
-          if (opts.carId != null) p.carId = clamp(parseInt(opts.carId, 10) || 0, 0, 7);
+          if (opts.carId != null) p.carId = clamp(parseInt(opts.carId, 10) || 0, 0, 15);
         }
         room.broadcastLobby();
       }

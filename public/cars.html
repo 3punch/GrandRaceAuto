@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>گالری ماشین‌ها — Grand Race Auto</title>
+<style>
+  :root{--bg:#0a0e1a;--card:#121829;--ink:#eef2ff;--muted:#8c99bd;--accent:#2de0ff;--gold:#ffcf3a}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(900px 600px at 70% -10%,#1d2a5c,transparent 60%),var(--bg);
+    color:var(--ink);font-family:"Vazirmatn",Tahoma,system-ui,sans-serif;padding:clamp(14px,3vw,34px)}
+  h1{font-size:clamp(20px,3.4vw,34px);margin:0 0 4px;font-weight:900;letter-spacing:.06em;
+    background:linear-gradient(90deg,#fff,#9fb4ff 45%,#ff2d55);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+  h2{font-size:14px;letter-spacing:.12em;color:#cfd8f5;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+  h2::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(140,170,255,.35),transparent)}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .car{background:linear-gradient(180deg,#141b30,#0e1424);border:1px solid rgba(120,150,255,.18);
+    border-radius:16px;padding:8px 8px 6px;display:flex;flex-direction:column;align-items:center;
+    position:relative;overflow:hidden}
+  .car::before{content:'';position:absolute;inset:auto 0 0 0;height:46%;
+    background:radial-gradient(ellipse at 50% 100%,rgba(45,224,255,.13),transparent 70%)}
+  .car canvas{width:100%;max-width:190px;height:auto;position:relative}
+  .car .nm{font-size:13px;font-weight:800;margin-top:2px;position:relative}
+  .car .en{font-size:10px;color:var(--muted);position:relative}
+  .car .tag{position:absolute;top:7px;right:8px;font-size:9.5px;font-weight:800;padding:2px 7px;
+    border-radius:99px;background:rgba(45,224,255,.14);color:#bdf4ff;border:1px solid rgba(45,224,255,.3)}
+  .car.ir .tag{background:rgba(51,224,138,.13);color:#a8ffce;border-color:rgba(51,224,138,.32)}
+  .hint{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.9}
+  kbd{font-family:ui-monospace,monospace;background:rgba(255,255,255,.08);border-radius:6px;padding:1px 6px;font-size:11px}
+</style>
+</head>
+<body>
+<h1>گالری ماشین‌های Grand Race Auto</h1>
+<p class="sub">۱۶ ماشین، همه با کد کشیده می‌شوند — رنگ‌ها در گاراژ قابل تغییر است («پیکان سفید»، «پراید نارنجی»، هرچی دوست داری 😄).</p>
+<div class="grid" id="grid"></div>
+<p class="hint">
+  در بازی با <kbd>W</kbd>/<kbd>↑</kbd> گاز، <kbd>S</kbd>/<kbd>↓</kbd> ترمز، <kbd>A</kbd><kbd>D</kbd> فرمان،
+  <kbd>Space</kbd> نیترو و <kbd>Shift</kbd> دریفت. ماشین را از تب «ایرانی» در گاراژ انتخاب کن.
+</p>
+<script src="js/rng.js"></script>
+<script src="js/sprites.js"></script>
+<script>
+  const EN = { 0:'GT', 1:'F1', 2:'Rally', 3:'Muscle', 4:'Hyper', 5:'Truck', 6:'Classic', 7:'Neon',
+    8:'Paykan', 9:'Pride', 10:'Samand', 11:'Peugeot 405', 12:'Dena', 13:'Tara', 14:'Shahin', 15:'Zamyad' };
+  const COLOR = { 8:'#f2f2f2', 9:'#e9eef5', 10:'#c9d3e2', 11:'#e6e9ee', 12:'#b9c3d4',
+    13:'#d8dee9', 14:'#cfd8e6', 15:'#e8e8e8' };
+  const PALETTE = ['#ff3b3b','#29a3ff','#ffd23b','#3bff8b','#ff7b29','#c05bff','#ff4fd8','#25e3d6'];
+  const grid = document.getElementById('grid');
+  const ir = CarSprites.MODELS.filter(m => m.cls === 'ir');
+  const intl = CarSprites.MODELS.filter(m => m.cls === 'intl');
+  function addSection(title, models, isIr) {
+    const h = document.createElement('h2');
+    h.textContent = title;
+    grid.parentNode.insertBefore(h, grid);
+    return models;
+  }
+  function render(models, isIr, container) {
+    for (const m of models) {
+      const card = document.createElement('div');
+      card.className = 'car' + (isIr ? ' ir' : '');
+      const cv = document.createElement('canvas');
+      cv.width = 380; cv.height = 250;
+      card.appendChild(cv);
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = m.name;
+      const en = document.createElement('div'); en.className = 'en'; en.textContent = EN[m.id] || m.name;
+      const tag = document.createElement('div'); tag.className = 'tag';
+      tag.textContent = isIr ? '🇮🇷 ایران' : '🌍 جهانی';
+      card.append(nm, en, tag);
+      container.appendChild(card);
+      const ctx = cv.getContext('2d');
+      const color = COLOR[m.id] || PALETTE[m.id % PALETTE.length];
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      // floor glow
+      const g = ctx.createRadialGradient(190, 175, 8, 190, 175, 120);
+      g.addColorStop(0, 'rgba(45,224,255,.20)');
+      g.addColorStop(1, 'rgba(45,224,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.save();
+      ctx.translate(190, 130);
+      ctx.rotate(-0.12);
+      ctx.scale(4.0, 4.0);
+      CarSprites.draw(ctx, m.id, color, {});
+      ctx.restore();
+    }
+  }
+  // Iranian first (RTL reading order)
+  const h1 = document.createElement('h2'); h1.textContent = 'ماشین‌های ایرانی';
+  grid.parentNode.insertBefore(h1, grid);
+  render(ir, true, grid);
+  const h2 = document.createElement('h2'); h2.textContent = 'ماشین‌های جهانی';
+  grid.parentNode.insertBefore(h2, grid.nextSibling);
+  const g2 = document.createElement('div'); g2.className = 'grid';
+  grid.parentNode.insertBefore(g2, h2.nextSibling);
+  render(intl, false, g2);
+</script>
+</body>
+</html>

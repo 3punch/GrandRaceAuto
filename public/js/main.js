@@ -67,24 +67,8 @@
       sw.appendChild(b);
     });
 
-    const cp = $('#car-picker');
-    cp.innerHTML = '';
-    CarSprites.MODELS.forEach((m) => {
-      const b = document.createElement('button');
-      b.className = 'car-pick' + (m.id === A.profile.carId ? ' on' : '');
-      b.title = m.name;
-      const cv = document.createElement('canvas');
-      cv.width = 72; cv.height = 56;
-      CarSprites.drawIcon(cv, m.id, A.profile.color);
-      b.appendChild(cv);
-      b.onclick = () => {
-        A.profile.carId = m.id;
-        saveProfile();
-        renderProfile();
-        syncProfileToServer();
-      };
-      cp.appendChild(b);
-    });
+    if (A.profile.carId >= 8) A.carTab = 'ir';
+    renderCarPicker();
 
     const prev = $('#car-preview');
     if (prev) {
@@ -107,6 +91,70 @@
       }
     }
     if (A.room) renderLobby();
+  }
+
+  /** tabs: all / Iranian / international cars */
+  A.carTab = A.carTab || 'ir';
+
+  function carMeta(id) {
+    return CarSprites.MODELS.find(m => m.id === id) || CarSprites.MODELS[0];
+  }
+
+  function renderCarPicker() {
+    const cp = $('#car-picker');
+    if (!cp) return;
+    cp.innerHTML = '';
+
+    // ---- tabs
+    const tabs = document.createElement('div');
+    tabs.className = 'car-tabs';
+    const list = [
+      { id: 'ir', label: '🇮🇷 ایرانی' },
+      { id: 'intl', label: '🌍 جهانی' }
+    ];
+    list.forEach((t) => {
+      const b = document.createElement('button');
+      b.className = 'car-tab' + (A.carTab === t.id ? ' on' : '');
+      b.textContent = t.label;
+      b.onclick = () => {
+        A.carTab = t.id;
+        renderCarPicker();
+      };
+      tabs.appendChild(b);
+    });
+    cp.appendChild(tabs);
+
+    // ---- grid of cars for the active tab
+    const grid = document.createElement('div');
+    grid.className = 'car-grid';
+    CarSprites.MODELS.filter(m => m.cls === A.carTab).forEach((m) => {
+      const b = document.createElement('button');
+      b.className = 'car-card' + (m.id === A.profile.carId ? ' on' : '');
+      b.title = m.name;
+      const cv = document.createElement('canvas');
+      cv.width = 132; cv.height = 78;
+      CarSprites.drawIcon(cv, m.id, A.profile.color, 1.15);
+      b.appendChild(cv);
+      const name = document.createElement('span');
+      name.textContent = m.name;
+      b.appendChild(name);
+      b.onclick = () => {
+        A.profile.carId = m.id;
+        saveProfile();
+        renderProfile();
+        syncProfileToServer();
+        RaceAudio.blip(560, 0.07, 'triangle', 0.08);
+      };
+      grid.appendChild(b);
+    });
+    cp.appendChild(grid);
+
+    // ---- selected car caption
+    const cap = document.createElement('div');
+    cap.className = 'car-caption';
+    const m = carMeta(A.profile.carId);
+    cap.innerHTML = `<b>${m.name}</b> <small>${m.cls === 'ir' ? 'ساخت ایران' : 'کلاس جهانی'}</small>`;
+    cp.appendChild(cap);
   }
 
   function renderTracks(container, small) {
