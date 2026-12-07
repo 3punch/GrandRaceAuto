@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080b16">
+<title>Grand Race Auto — مسابقه آنلاین</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏎️</text></svg>">
+</head>
+<body>
+
+<!-- ============ BACKGROUND ART ============ -->
+<div class="bg-layers" aria-hidden="true">
+  <div class="bg-sun"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-speed"></div>
+</div>
+
+<!-- ============ APP ============ -->
+<main id="app">
+
+  <!-- ---------- PROFILE / GARAGE ---------- -->
+  <section class="screen active" id="screen-profile">
+    <div class="profile-wrap">
+      <header class="brand small">
+        <div class="brand-mark">🏁</div>
+        <h1>GRAND<span>RACE</span>AUTO</h1>
+        <p class="tagline">اول ماشینت رو بساز</p>
+      </header>
+
+      <div class="card profile-card center">
+        <h2>راننده‌ی تو</h2>
+        <div class="car-preview big" id="car-preview"><canvas width="320" height="190"></canvas></div>
+        <label class="field">
+          <span>اسم راننده</span>
+          <input id="inp-name" maxlength="14" placeholder="راننده" autocomplete="off">
+        </label>
+        <div class="field">
+          <span>رنگ ماشین</span>
+          <div class="swatches" id="swatches"></div>
+        </div>
+        <div class="field">
+          <span>مدل ماشین</span>
+          <div class="car-picker" id="car-picker"></div>
+        </div>
+        <button class="btn btn-hero" id="btn-profile-done">🏁 بزن بریم</button>
+        <a class="gallery-link" href="cars.html" target="_blank" rel="noopener">🖼 دیدن همه‌ی ۱۶ ماشین در گالری</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- HOME ---------- -->
+  <section class="screen" id="screen-home">
+    <header class="brand small">
+      <div class="brand-mark">🏁</div>
+      <h1>GRAND<span>RACE</span>AUTO</h1>
+      <p class="tagline">مسابقه‌ی آنلاین ماشین — با هات‌سپات یا اینترنت</p>
+      <button class="btn btn-ghost tiny" id="btn-open-profile">👤 <span id="home-driver">راننده</span></button>
+    </header>
+
+    <div class="home-grid">
+      <div class="card host-card">
+        <h2>🏠 میزبان شو</h2>
+        <p class="lead">یک اتاق بساز، کد ۵ رقمی را برای دوستات بخوان؛ آن‌ها با همان کد وارد می‌شوند.</p>
+        <button class="btn btn-hero" id="btn-create">➕ ساخت اتاق</button>
+
+        <div class="track-select">
+          <span class="mini-label">پیست</span>
+          <div class="tracks" id="tracks"></div>
+        </div>
+
+        <div class="hotspot-box">
+          <div class="hs-head"><span class="dot"></span> هات‌سپات / وای‌فای مشترک</div>
+          <p id="hs-hint"></p>
+          <div class="addresses" id="addresses"></div>
+        </div>
+      </div>
+
+      <div class="card join-card">
+        <h2>🚗 وارد بازی شو</h2>
+        <p class="lead">کد اتاقی که میزبان بهت داده را بزن:</p>
+        <div class="join-row always">
+          <input id="inp-code" class="code-input" inputmode="text" autocapitalize="characters" placeholder="کد اتاق" maxlength="5" autocomplete="off" spellcheck="false">
+          <button class="btn btn-primary" id="btn-join">ورود</button>
+        </div>
+
+        <button class="btn btn-ghost" id="btn-quick">⚡ مسابقه سریع (اتاق عمومی)</button>
+
+        <h2 class="mt">اتاق‌های باز <button class="icon-btn" id="btn-refresh" title="بروزرسانی">⟳</button></h2>
+        <ul class="room-list" id="room-list"><li class="empty">در حال جست‌وجو…</li></ul>
+        <div class="online-pill"><span class="dot"></span><span id="online">آنلاین</span></div>
+
+        <div class="qr-wrap"><canvas id="qr" width="132" height="132"></canvas><small>اسکن کن و وارد شو</small></div>
+      </div>
+
+      <div class="card how-card">
+        <h2>چطور با هات‌سپات بازی کنیم؟</h2>
+        <ol class="steps">
+          <li><b>۱.</b> روی یکی از گوشی‌ها <b>هات‌سپات</b> (یا وای‌فای مشترک) را روشن کن.</li>
+          <li><b>۲.</b> بقیه به همان شبکه وصل شوند.</li>
+          <li><b>۳.</b> همان گوشی میزبان، این بازی را اجرا کند.</li>
+          <li><b>۴.</b> بقیه آدرس <span class="mono">http://IP:3000</span> را در مرورگر باز کنند.</li>
+          <li><b>۵.</b> میزبان «ساخت اتاق» بزند، کد را بخواند؛ بقیه «ورود» با کد را بزنند.</li>
+          <li><b>۶.</b> میزبان «شروع مسابقه» را بزند. 🏎️💨</li>
+        </ol>
+        <p class="hint2">بیشتر گوشی‌های اندروید/آیفون در حالت هات‌سپات IP میزبان را <span class="mono">192.168.43.1</span> یا <span class="mono">172.20.10.1</span> می‌دهند. در ویندوز/مک، IP را از تنظیمات شبکه بردار.</p>
+      </div>
+    </div>
+
+    <footer class="foot">
+      <span>W/↑ گاز • S/↓ ترمز • A D/← → فرمان • SPACE نیترو • SHIFT دستی</span>
+      <span class="ver">v1.0</span>
+    </footer>
+  </section>
+
+  <!-- ---------- LOBBY ---------- -->
+  <section class="screen" id="screen-lobby">
+    <div class="lobby-wrap">
+      <div class="card lobby-head">
+        <div>
+          <div class="mini-label">کد اتاق — برای دوستات بفرست</div>
+          <div class="room-code" id="lobby-code">-----</div>
+        </div>
+        <div class="lobby-meta">
+          <div class="mini-label">وضعیت</div>
+          <div id="lobby-state" class="state-pill">انتظار</div>
+        </div>
+        <button class="btn btn-ghost" id="btn-leave">خروج</button>
+      </div>
+
+      <div class="lobby-body">
+        <div class="card">
+          <h2>راننده‌ها <span class="count" id="player-count">0/8</span></h2>
+          <ul class="players" id="players"></ul>
+        </div>
+
+        <div class="card lobby-side">
+          <h2>تنظیم پیست</h2>
+          <div class="tracks small" id="lobby-tracks"></div>
+          <label class="field">
+            <span>تعداد دور</span>
+            <input type="range" id="laps-range" min="1" max="8" step="1" value="3">
+            <output id="laps-out">3</output>
+          </label>
+
+          <div class="share-line">
+            <button class="btn btn-ghost" id="btn-copy">📋 کپی لینک دعوت</button>
+            <button class="btn btn-ghost" id="btn-share">↗ اشتراک‌گذاری</button>
+          </div>
+
+          <button class="btn btn-hero" id="btn-start">🏁 شروع مسابقه</button>
+          <p class="hint" id="start-hint">فقط میزبان می‌تواند مسابقه را شروع کند</p>
+        </div>
+      </div>
+
+      <div class="card chat-card">
+        <div class="chat-log" id="chat-log"></div>
+        <form class="chat-form" id="chat-form">
+          <input id="chat-input" maxlength="120" placeholder="پیام بفرست…" autocomplete="off">
+          <button class="btn btn-primary" type="submit">↵</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- GAME ---------- -->
+  <section class="screen" id="screen-game">
+    <canvas id="game"></canvas>
+
+    <div class="hud" id="hud">
+      <div class="hud-top">
+        <div class="hud-box place"><span id="hud-place">1</span><sup id="hud-place-suffix">st</sup><small>/<span id="hud-total">1</span></small></div>
+        <div class="hud-box lap"><small>دور</small><b id="hud-lap">1/3</b></div>
+        <div class="hud-box time"><small>زمان</small><b id="hud-time">0:00.00</b></div>
+        <div class="hud-box lastlap"><small>دور قبل</small><b id="hud-lastlap">--</b></div>
+      </div>
+
+      <div class="hud-mid-right">
+        <div class="pos-list" id="pos-list"></div>
+        <div class="minimap-wrap"><canvas id="minimap" width="180" height="128"></canvas></div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="speedo" id="speedo">
+          <svg viewBox="0 0 200 200" class="speedo-arc">
+            <circle class="arc-bg" cx="100" cy="100" r="82"></circle>
+            <circle class="arc-fg" id="arc-fg" cx="100" cy="100" r="82"></circle>
+          </svg>
+          <div class="speedo-num"><b id="hud-speed">0</b><small>km/h</small></div>
+          <div class="gear" id="hud-gear">N</div>
+        </div>
+
+        <div class="right-stack">
+          <div class="nitro"><div class="nitro-fill" id="nitro-fill"></div><span>NITRO</span></div>
+          <div class="pips" id="pips"></div>
+        </div>
+      </div>
+
+      <button class="pause-btn" id="btn-pause">⏸</button>
+      <div class="toast" id="toast"></div>
+      <div class="big-msg" id="big-msg"></div>
+
+      <div class="touch-controls" id="touch-controls">
+        <div class="tc-left">
+          <button class="tc-btn" data-act="left">◀</button>
+          <button class="tc-btn" data-act="right">▶</button>
+        </div>
+        <div class="tc-right">
+          <button class="tc-btn tc-brake" data-act="down">⏬</button>
+          <button class="tc-btn tc-gas" data-act="up">⏫</button>
+        </div>
+        <button class="tc-nitro" data-act="nitro">NITRO</button>
+        <button class="tc-drift" data-act="handbrake">DRIFT</button>
+      </div>
+    </div>
+
+    <!-- pause -->
+    <div class="overlay hidden" id="overlay-pause">
+      <div class="card modal">
+        <h2>توقف</h2>
+        <button class="btn btn-hero" id="btn-resume">ادامه</button>
+        <button class="btn btn-ghost" id="btn-sound">🔊 صدا: روشن</button>
+        <button class="btn btn-danger" id="btn-quit">خروج از مسابقه</button>
+      </div>
+    </div>
+
+    <!-- results -->
+    <div class="overlay hidden" id="overlay-results">
+      <div class="card modal wide">
+        <h2>🏆 نتیجه‌ی مسابقه</h2>
+        <ol class="results" id="results"></ol>
+        <div class="result-actions">
+          <button class="btn btn-primary" id="btn-again">مسابقه‌ی دوباره</button>
+          <button class="btn btn-ghost" id="btn-back-lobby">بازگشت به اتاق</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- countdown -->
+    <div class="countdown hidden" id="countdown"><span id="countdown-num">3</span></div>
+  </section>
+</main>
+
+<div class="conn-banner hidden" id="conn-banner">اتصال قطع شد — تلاش برای اتصال مجدد…</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/shared/constants.js"></script>
+<script src="/shared/track.js"></script>
+<script src="/shared/physics.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/sprites.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/qr-adapter.js"></script>
+<script src="js/rng.js"></script>
+<script src="js/render.js"></script>
+<script src="js/net.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
