@@ -445,3 +445,101 @@ body.touch .nitro{height:74px;width:20px}
 .track img,.track canvas{filter:saturate(1.12) contrast(1.05)}
 .track.on{box-shadow:0 0 0 2px rgba(45,224,255,.55),0 14px 34px rgba(45,224,255,.28)}
 .car-card.on{box-shadow:0 0 0 2px rgba(45,224,255,.55),0 14px 34px rgba(45,224,255,.24)}
+
+/* =========================================================
+   FESTIVAL v3 — Asphalt nitro tiers + Horizon skill chain
+   ========================================================= */
+
+/* skill chain panel (top-left, Horizon-style) */
+.skill-panel{
+  position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;
+  min-width:118px;padding:7px 12px 8px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(22,30,54,.82),rgba(8,12,24,.74));
+  border:1px solid rgba(150,200,255,.22);
+  box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter:blur(9px);
+}
+.skill-panel .skill-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.skill-panel small{font-size:9px;letter-spacing:.16em;color:var(--muted)}
+.skill-chain{font-size:11px;font-weight:900;color:#8fa4cc;font-style:italic;transition:.2s}
+.skill-chain.hot{color:var(--gold);text-shadow:0 0 14px rgba(255,207,58,.7)}
+.skill-score{display:block;font-size:19px;font-weight:900;font-style:italic;
+  background:linear-gradient(180deg,#fff,#9fe6ff 60%,#4aa8ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 12px rgba(70,200,255,.45));line-height:1.15}
+
+/* drift / perfect-drift popups */
+.drift-pop{
+  position:absolute;left:50%;top:26%;transform:translate(-50%,10px) scale(.9);
+  display:flex;align-items:center;gap:10px;opacity:0;pointer-events:none;
+  font-weight:900;font-style:italic;letter-spacing:.04em;white-space:nowrap;
+  font-size:clamp(20px,4vw,38px);color:#fff;
+  text-shadow:0 0 24px rgba(45,224,255,.65),0 4px 18px rgba(0,0,0,.6);
+}
+.drift-pop .dp-main b{color:var(--gold)}
+.drift-pop .dp-chain{
+  font-size:.7em;padding:0 .45em;border-radius:99px;
+  background:linear-gradient(135deg,#ff2d55,#ff8a3d);color:#1a0a04;
+  box-shadow:0 0 20px rgba(255,80,100,.6);
+}
+.drift-pop.perfect .dp-main{color:#c9fff3;
+  text-shadow:0 0 26px rgba(51,224,138,.85),0 0 60px rgba(45,224,255,.5)}
+.drift-pop.perfect .dp-chain{background:linear-gradient(135deg,#33e08a,#2de0ff)}
+.drift-pop.show{animation:driftPop 1.5s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes driftPop{
+  0%{opacity:0;transform:translate(-50%,22px) scale(.7)}
+  18%{opacity:1;transform:translate(-50%,0) scale(1.06)}
+  32%{transform:translate(-50%,-2px) scale(1)}
+  75%{opacity:1;transform:translate(-50%,-10px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-26px) scale(.96)}
+}
+
+/* boost tier chip + tiered nitro bottle */
+.boost-chip{
+  font-size:9px;font-weight:900;letter-spacing:.14em;padding:2px 8px;border-radius:99px;
+  border:1px solid rgba(140,200,255,.3);color:#bfe9ff;background:rgba(45,140,255,.16);
+  transition:.2s;
+}
+.boost-chip.tier2{color:#e6cbff;border-color:rgba(190,120,255,.5);background:rgba(150,70,255,.2);
+  box-shadow:0 0 16px rgba(160,90,255,.45)}
+.boost-chip.tier3{color:#ffe2ac;border-color:rgba(255,170,70,.6);background:rgba(255,120,40,.22);
+  box-shadow:0 0 18px rgba(255,150,60,.55)}
+.nitro-fill.tier1{background:linear-gradient(0deg,#2647ff,#2de0ff 55%,#bdf7ff);
+  box-shadow:0 0 22px rgba(80,210,255,.85)}
+.nitro-fill.tier2{background:linear-gradient(0deg,#6a1fff,#b06bff 55%,#f0d4ff);
+  box-shadow:0 0 24px rgba(170,90,255,.9)}
+.nitro-fill.tier3{background:linear-gradient(0deg,#ff5a1f,#ffb03a 55%,#fff3c4);
+  box-shadow:0 0 26px rgba(255,160,60,.95)}
+
+/* festival reward card in results */
+.res-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 2px}
+.rs-item{background:rgba(255,255,255,.05);border:1px solid rgba(140,170,255,.14);
+  border-radius:11px;padding:7px 10px;text-align:start}
+.rs-item small{display:block;font-size:10px;color:var(--muted);letter-spacing:.04em}
+.rs-item b{font-size:16px;font-weight:900;font-style:italic}
+.rs-item.xp{grid-column:1 / -1;border-color:rgba(255,207,58,.4);
+  background:linear-gradient(90deg,rgba(255,207,58,.16),rgba(255,120,40,.06))}
+.rs-item.xp b{color:var(--gold);text-shadow:0 0 16px rgba(255,207,58,.5)}
+.rs-level{grid-column:1 / -1;font-size:11.5px;color:#cfd8f5;margin-top:2px}
+.rs-level.up{color:var(--gold);font-weight:800}
+.rs-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden}
+.rs-bar i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#ffcf3a,#ff8a3d);box-shadow:0 0 14px rgba(255,180,60,.7)}
+
+/* driver level card in the garage */
+.level-row{display:flex;align-items:center;gap:10px;margin:2px 0 14px;text-align:start}
+.lvl-badge{font-size:11px;font-weight:900;letter-spacing:.08em;padding:4px 10px;border-radius:99px;
+  color:#04101f;background:linear-gradient(135deg,#2de0ff,#33e08a);
+  box-shadow:0 0 18px rgba(45,224,255,.5);white-space:nowrap}
+.xp-bar{flex:1;height:9px;border-radius:99px;background:rgba(255,255,255,.09);
+  border:1px solid rgba(140,170,255,.18);overflow:hidden}
+.xp-fill{height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#2de0ff,#33e08a);box-shadow:0 0 16px rgba(45,224,255,.7);
+  transition:width .35s ease}
+.level-row small{font-size:10.5px;color:var(--muted);white-space:nowrap}
+
+@media(max-width:640px){
+  .skill-panel{min-width:96px;padding:5px 9px 6px}
+  .skill-score{font-size:15px}
+  .drift-pop{top:20%}
+}

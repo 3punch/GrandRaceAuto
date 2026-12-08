@@ -5,7 +5,7 @@
   const C = window.GR;
   const TrackKit = window.TrackKit;
   const A = window.App = {
-    profile: { name: '', color: C.PALETTE[0], carId: 0 },
+    profile: { name: '', color: C.PALETTE[0], carId: 0, level: 1, xp: 0 },
     room: null,
     roomCode: null,
     isHost: false,
@@ -29,6 +29,8 @@
       if (saved.name) A.profile.name = saved.name;
       if (saved.color) A.profile.color = saved.color;
       if (saved.carId != null) A.profile.carId = saved.carId;
+      if (saved.level > 0) A.profile.level = saved.level | 0;
+      if (saved.xp >= 0) A.profile.xp = saved.xp | 0;
       if (saved.trackId && C.TRACKS[saved.trackId]) A.trackId = saved.trackId;
     } catch (e) { /* ignore */ }
     if (!A.profile.name) {
@@ -41,6 +43,41 @@
       localStorage.setItem('gra.profile', JSON.stringify({ ...A.profile }));
     } catch (e) { /* ignore */ }
   }
+
+  /* -------------------------------------------------------
+     driver level / XP (festival progression)
+     ------------------------------------------------------- */
+  function levelNeed(l) { return 1000 + (Math.max(1, l) - 1) * 750; }
+
+  function renderLevel() {
+    const lvl = A.profile.level || 1;
+    const xp = A.profile.xp || 0;
+    const need = levelNeed(lvl);
+    const badge = $('#lvl-badge');
+    const fill = $('#xp-fill');
+    const text = $('#xp-text');
+    if (badge) badge.textContent = 'LV ' + lvl;
+    if (fill) fill.style.width = Math.min(100, (xp / need) * 100) + '%';
+    if (text) text.textContent = `${xp.toLocaleString('en-US')} / ${need.toLocaleString('en-US')} XP`;
+  }
+
+  A.addXp = function (amount) {
+    A.profile.xp = (A.profile.xp || 0) + Math.max(0, Math.round(amount || 0));
+    let leveled = false;
+    while (A.profile.xp >= levelNeed(A.profile.level || 1)) {
+      A.profile.xp -= levelNeed(A.profile.level || 1);
+      A.profile.level = (A.profile.level || 1) + 1;
+      leveled = true;
+    }
+    saveProfile();
+    renderLevel();
+    return {
+      level: A.profile.level || 1,
+      xp: A.profile.xp || 0,
+      need: levelNeed(A.profile.level || 1),
+      leveled
+    };
+  };
 
   /* -------------------------------------------------------
      home UI
@@ -69,6 +106,7 @@
 
     if (A.profile.carId >= 8) A.carTab = 'ir';
     renderCarPicker();
+    renderLevel();
 
     const prev = $('#car-preview');
     if (prev) {

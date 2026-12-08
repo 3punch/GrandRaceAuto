@@ -29,6 +29,9 @@
       place: 0,
       drift: 0,
       bump: 0,
+      boostActive: false,
+      boostTier: 0,
+      boostPunch: 0,
       color
     };
   }
@@ -62,14 +65,25 @@
 
     const spd = Math.abs(vLong);
 
-    // ----- nitro
+    // ----- nitro: 3-tier burst, tier locked when the boost starts so
+    // draining the bottle never makes the car stutter
     let boosting = false;
+    const tiers = C.BOOST_TIERS;
     if (input.nitro && car.nitro > 0.03 && vLong > 40) {
-      car.nitro = Math.max(0, car.nitro - dt * 0.32);
+      if (!car.boostActive) {
+        car.boostTier = car.nitro >= 0.92 ? 3 : car.nitro >= 0.55 ? 2 : 1;
+        car.boostActive = true;
+        car.boostPunch = 1;
+      }
+      car.nitro = Math.max(0, car.nitro - dt * tiers[car.boostTier - 1].drain);
       boosting = true;
     } else {
-      car.nitro = Math.min(1, car.nitro + dt * 0.05);
+      car.boostActive = false;
+      car.boostTier = 0;
+      car.nitro = Math.min(1, car.nitro + dt * 0.04);
     }
+    const boostCfg = boosting ? tiers[car.boostTier - 1] : null;
+    if (car.boostPunch > 0) car.boostPunch = Math.max(0, car.boostPunch - dt * 2.6);
 
     // ----- steering: more rotation low speed, stabilised at top speed
     const steerFactor = Math.min(1, spd / 150) *
@@ -79,11 +93,11 @@
       (input.handbrake ? 1.45 : 1) * (boosting ? 0.92 : 1);
     car.angle += turn * dt;
 
-    const maxSpeed = CAR.maxSpeed * (boosting ? CAR.boostTopSpeed : 1);
+    const maxSpeed = CAR.maxSpeed * (boostCfg ? boostCfg.top : 1);
 
     // ----- throttle / brake / reverse
     if (input.up) {
-      const power = CAR.enginePower * (boosting ? CAR.boostThrust : 1);
+      const power = CAR.enginePower * (boostCfg ? boostCfg.thrust : 1);
       if (vLong < maxSpeed) vLong += power * dt;
     }
     if (input.down) {
@@ -109,6 +123,14 @@
     vLat *= Math.exp(-baseGrip * speedGrip * dt);
 
     car.drift += ((Math.abs(vLat) * 0.02) - car.drift) * Math.min(1, dt * 6);
+
+    // ----- Asphalt rule: sliding sideways refills the nitro bottle.
+    // A big, committed drift fills it far faster than cruising.
+    const slide = Math.abs(vLat);
+    if (spd > 150 && slide > 26) {
+      const slip = Math.min(1, slide / Math.max(1, spd));
+      car.nitro = Math.min(1, car.nitro + slip * dt * (input.nitro ? 0.35 : 0.95));
+    }
 
     // ----- back to world space & integrate
     car.vx = vLong * Math.cos(car.angle) - vLat * Math.sin(car.angle);
@@ -144,7 +166,7 @@
     car.raceDist += ds;
     car.lastS = proj.s;
 
-    return { turn, boosting, proj };
+    return { turn, boosting, tier: boosting ? car.boostTier : 0, proj };
   }
 
   /** lap bookkeeping; returns true when a new lap was completed */

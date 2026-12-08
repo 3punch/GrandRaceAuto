@@ -565,8 +565,12 @@ window.Render = (function () {
     const cos = Math.cos(car.angle), sin = Math.sin(car.angle);
     const rearX = car.x - cos * 20, rearY = car.y - sin * 20;
 
-    // ---- nitro flames
+    // ---- nitro flames, colour-coded by boost tier (blue / purple / orange)
     if (boosting) {
+      const tier = opts && opts.tier ? opts.tier : 1;
+      const pal = tier >= 3 ? ['#ffe6a3', '#ff8a2b']
+        : tier === 2 ? ['#e6b8ff', '#9a4bff']
+          : ['#bdf7ff', '#4b8bff'];
       const n = Math.round(2 * q.particles) + 1;
       for (let i = 0; i < n; i++) {
         state.particles.push({
@@ -574,10 +578,21 @@ window.Render = (function () {
           vx: -cos * (80 + Math.random() * 120) + (Math.random() - 0.5) * 60,
           vy: -sin * (80 + Math.random() * 120) + (Math.random() - 0.5) * 60,
           life: 0.34, max: 0.34, r: 4 + Math.random() * 5,
-          color: Math.random() > 0.4 ? '#8ff0ff' : '#4b8bff',
+          color: Math.random() > 0.4 ? pal[0] : pal[1],
           type: 'flame', emit: 1
         });
       }
+    }
+    // ---- drift sparks flicking off the rear tyres
+    if ((st.slide || 0) > 120 && Math.random() < 0.42 * q.particles) {
+      const side = Math.random() > 0.5 ? 1 : -1;
+      state.particles.push({
+        x: rearX - sin * 11 * side, y: rearY + cos * 11 * side,
+        vx: -cos * 40 - sin * 70 * side + (Math.random() - 0.5) * 50,
+        vy: -sin * 40 + cos * 70 * side + (Math.random() - 0.5) * 50,
+        life: 0.26, max: 0.26, r: 1.6 + Math.random() * 1.7,
+        color: Math.random() > 0.45 ? '#ffd27a' : '#ff9a3d', type: 'spark'
+      });
     }
     // ---- tyre smoke while drifting
     if (drifting > 0.75) {
@@ -698,7 +713,8 @@ window.Render = (function () {
       cam.x = lerp(cam.x, tx, k);
       cam.y = lerp(cam.y, ty, k);
       const base = Math.max(0.72, Math.min(w, h) / 980);
-      const targetZoom = clamp(0.92 + sp / 3600, 0.88, 1.24) * base;
+      const punch = (my.boostPunch || 0) * 0.05;
+      const targetZoom = clamp(0.92 + sp / 3600, 0.88, 1.24) * base * (1 + punch);
       cam.zoom = lerp(cam.zoom, targetZoom, 1 - Math.exp(-dt * 2.2));
       if (my.bump > 0.05) cam.shake = Math.min(1, my.bump);
     }
@@ -900,20 +916,23 @@ window.Render = (function () {
       ctx.restore();
     }
 
-    /* ---------- speed streaks ---------- */
+    /* ---------- speed streaks (always on while boosting) ---------- */
     if (q.streaks && my) {
       const sp = Math.hypot(my.vx, my.vy);
-      if (sp > 520) {
-        const k = clamp((sp - 520) / 900, 0, 1);
+      const boost = view.boosting ? 1 : 0;
+      if (sp > 520 || boost) {
+        const k = clamp(Math.max((sp - 520) / 900, boost * 0.9), 0, 1);
+        const tier = view.boostTier || 1;
+        const rgb = tier >= 3 ? '255,190,110' : tier === 2 ? '205,155,255' : '160,225,255';
         ctx.save();
-        ctx.strokeStyle = `rgba(160,225,255,${0.08 + k * 0.22})`;
+        ctx.strokeStyle = `rgba(${rgb},${0.08 + k * 0.26})`;
         ctx.lineWidth = 1.6;
-        for (let i = 0; i < 22 * (0.4 + k); i++) {
+        for (let i = 0; i < 24 * (0.4 + k); i++) {
           const a = my.angle + Math.PI + (Math.random() - 0.5) * 1.6;
           const d = 40 + Math.random() * 300;
           const x = my.x + Math.cos(a) * d;
           const y = my.y + Math.sin(a) * d;
-          const len = 22 + Math.random() * 60;
+          const len = (22 + Math.random() * 60) * (1 + boost * 0.7);
           ctx.beginPath();
           ctx.moveTo(x, y);
           ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
@@ -924,6 +943,28 @@ window.Render = (function () {
     }
 
     ctx.restore();     // world transform
+
+    /* ---------- boost rush: radial rays from the screen edge ---------- */
+    if (view.boosting && q.streaks) {
+      const tier = view.boostTier || 1;
+      const rgb = tier >= 3 ? '255,190,110' : tier === 2 ? '205,155,255' : '160,225,255';
+      const cx = w / 2, cy = h / 2;
+      const R = Math.hypot(w, h) * 0.5;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(${rgb},0.16)`;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 18; i++) {
+        const a = Math.random() * TAU;
+        const r0 = R * (0.45 + Math.random() * 0.35);
+        const len = R * (0.12 + Math.random() * 0.25);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        ctx.lineTo(cx + Math.cos(a) * (r0 + len), cy + Math.sin(a) * (r0 + len));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     if (useBloom) {
       fx.ctx.restore();

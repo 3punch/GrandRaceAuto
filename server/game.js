@@ -266,6 +266,7 @@ class Room {
         vx: Math.round(c.vx),
         vy: Math.round(c.vy),
         ni: Math.round(c.nitro * 100) / 100,
+        bt: c.boostActive ? c.boostTier : 0,
         lp: Math.min(this.laps, c.lap + 1),
         pl: placeOf.get(p.id) || 0,
         fin: c.finished ? 1 : 0,

@@ -7,6 +7,13 @@ window.Game = (function () {
   const Phys = window.CarPhysics;
   const TrackKit = window.TrackKit;
 
+  function freshSkill() {
+    return {
+      score: 0, best: 0, bestChain: 1, chain: 1, chainTimer: 0,
+      driftTime: 0, driftPeak: 0, totalDrift: 0, tier: 1, crashLatch: false
+    };
+  }
+
   const G = {
     canvas: null, ctx: null, minimap: null,
     track: null,
@@ -36,7 +43,8 @@ window.Game = (function () {
     sound: true,
     boostAmt: 0,
     driftAmt: 0,
-    accelSmokeT: 0
+    accelSmokeT: 0,
+    skill: freshSkill()
   };
 
   /* -------------------------------------------------------
@@ -94,6 +102,9 @@ window.Game = (function () {
     G.finishedShown = false;
     G.paused = false;
     G.myCar = null;
+    G.skill = freshSkill();
+    const dp = UI.$('#drift-pop');
+    if (dp) dp.classList.remove('show');
     UI.$('#overlay-results').classList.add('hidden');
     UI.$('#overlay-pause').classList.add('hidden');
     UI.show('game');
@@ -135,6 +146,25 @@ window.Game = (function () {
       box.appendChild(row);
     });
     if (!list.length) box.innerHTML = '<li class="res-row">نتیجه‌ای نیست</li>';
+
+    // ---- festival reward card: skill score → XP → driver level
+    const st = G.skill;
+    const me = list.find(r => r.id === G.myId);
+    const placeBonus = me && me.finished ? Math.max(0, 500 - (me.place - 1) * 80) : 60;
+    const xp = 120 + placeBonus + st.score;
+    let lvl = null;
+    try {
+      if (window.App && App.addXp) lvl = App.addXp(xp);
+    } catch (e) { }
+    const sum = UI.$('#res-summary');
+    if (sum) {
+      sum.innerHTML = `
+        <div class="rs-item"><small>امتیاز مهارت</small><b>${st.score.toLocaleString('en-US')}</b></div>
+        <div class="rs-item"><small>بهترین دریفت</small><b>${st.best.toLocaleString('en-US')}</b></div>
+        <div class="rs-item"><small>بیشترین زنجیره</small><b>x${st.bestChain}</b></div>
+        <div class="rs-item xp"><small>XP مسابقه</small><b>+${xp.toLocaleString('en-US')}</b></div>
+        ${lvl ? `<div class="rs-level${lvl.leveled ? ' up' : ''}">${lvl.leveled ? '⭐ LEVEL UP — ' : ''}سطح ${lvl.level} · ${lvl.xp} / ${lvl.need} XP<div class="rs-bar"><i style="width:${Math.min(100, (lvl.xp / lvl.need) * 100)}%"></i></div></div>` : ''}`;
+    }
     UI.$('#overlay-results').classList.remove('hidden');
     UI.$('#countdown').classList.add('hidden');
     stop();
@@ -203,6 +233,7 @@ window.Game = (function () {
       p.auth.x = c.x; p.auth.y = c.y; p.auth.angle = c.a;
       p.lap = c.lp; p.place = c.pl; p.finished = !!c.fin;
       p.nitro = c.ni;
+      p.boostTier = c.bt | 0;
       p.drift = c.dr;
       p.auth.vx = c.vx; p.auth.vy = c.vy;
 
@@ -306,6 +337,42 @@ window.Game = (function () {
     RaceAudio.muteEngine();
   }
 
+  /* -------------------------------------------------------
+     Skill chain (Horizon-style) — drift long, bank more,
+     keep the chain alive between corners, crash and lose it.
+     ------------------------------------------------------- */
+  function driftPopup(html, chain) {
+    const el = UI.$('#drift-pop');
+    if (!el) return;
+    el.innerHTML = `<span class="dp-main">${html}</span>` +
+      (chain > 1 ? `<span class="dp-chain">x${chain}</span>` : '');
+    el.classList.toggle('perfect', /PERFECT/.test(html));
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+  }
+
+  function scoreDrift(mc, sp) {
+    const st = G.skill;
+    const t = st.driftTime;
+    st.driftTime = 0;
+    if (t < 0.55) { st.driftPeak = 0; return; }
+    const quality = Math.min(1, st.driftPeak / 260);
+    let pts = Math.round((55 + sp * 0.30) * t * (0.8 + quality * 0.9));
+    const perfect = t > 1.35 && quality > 0.3;
+    if (perfect) pts = Math.round(pts * 1.6);
+    st.chain = Math.min(9, st.chain + 1);
+    st.chainTimer = 4.5;
+    st.bestChain = Math.max(st.bestChain, st.chain);
+    const gain = pts * st.chain;
+    st.score += gain;
+    st.best = Math.max(st.best, gain);
+    st.totalDrift += t;
+    st.driftPeak = 0;
+    driftPopup(`${perfect ? 'PERFECT DRIFT' : 'DRIFT'} <b>+${gain.toLocaleString('en-US')}</b>`, st.chain);
+    RaceAudio.blip(perfect ? 780 : 540, 0.09, 'triangle', 0.1);
+  }
+
   function frame(now) {
     if (!G.running) return;
     let dt = (now - G.lastFrame) / 1000;
@@ -363,16 +430,50 @@ window.Game = (function () {
           h: G.input.handbrake ? 1 : 0, n: G.input.nitro ? 1 : 0
         });
       }
-      // ---- effects
+      // ---- effects + skill chain
       if (G.myCar) {
         const mc = G.myCar;
+        const st = G.skill;
         const sp = Math.hypot(mc.vx, mc.vy);
+        const vLat = Math.abs(-mc.vx * Math.sin(mc.angle) + mc.vy * Math.cos(mc.angle));
         const boosting = G.input.nitro && (mc.nitro || 0) > 0.03 && sp > 60;
         G.boostAmt += ((boosting ? 1 : 0) - G.boostAmt) * Math.min(1, dt * 8);
+
+        // drift scoring: hold a slide, bank it when the car straightens out
+        if (vLat > 68 && sp > 165 && mc.bump < 0.2) {
+          st.driftTime += dt;
+          st.driftPeak = Math.max(st.driftPeak, vLat);
+        } else if (st.driftTime > 0) {
+          scoreDrift(mc, sp);
+        }
+
+        // chain upkeep / wall crashes break the combo
+        if (mc.bump > 0.2) {
+          if (!st.crashLatch) {
+            st.crashLatch = true;
+            if (st.chain > 1) {
+              st.chain = 1;
+              st.chainTimer = 0;
+              driftPopup('CHAIN LOST', 0);
+            }
+          }
+        } else if (mc.bump < 0.04) {
+          st.crashLatch = false;
+        }
+        if (st.chainTimer > 0) {
+          st.chainTimer = Math.max(0, st.chainTimer - dt);
+          if (st.chainTimer === 0 && st.chain > 1) st.chain = 1;
+        }
+        st.tier = mc.boostTier || 0;
+        if ((mc.boostTier || 0) > 0 && G.lastBoostTier !== mc.boostTier) RaceAudio.nitroBlast();
+        G.lastBoostTier = mc.boostTier || 0;
+
         const drifting = mc.drift || 0;
         const pr = G.track.project(mc.x, mc.y);
         const offroad = pr.dist > G.track.halfWidth - 6;
-        Render.spawnParticles(mc, dt, boosting, drifting, mc.color, { offroad });
+        Render.spawnParticles(mc, dt, boosting, drifting, mc.color, {
+          offroad, tier: mc.boostTier || 1, slide: vLat
+        });
         RaceAudio.setEngine(Math.min(1, sp / 780), G.input.up ? 1 : 0, boosting);
         RaceAudio.setSkid(Math.min(1, drifting * 0.45));
       }
@@ -395,7 +496,8 @@ window.Game = (function () {
           c: p.color, k: p.carId, n: p.name,
           steer: mc.steer, brake: G.input.down,
           glow: G.boostAmt, drift: mc.drift, isMe: true,
-          spin: G.wheelSpin || 0, vx: mc.vx, vy: mc.vy
+          spin: G.wheelSpin || 0, vx: mc.vx, vy: mc.vy,
+          boostTier: mc.boostTier || 0, boostPunch: mc.boostPunch || 0
         });
       } else {
         const a = p.auth;
@@ -409,7 +511,8 @@ window.Game = (function () {
         cars.push({
           id: p.id, key: p.id, x, y, angle,
           c: p.color, k: p.carId, n: p.name,
-          steer: 0, brake: false, glow: 0, drift: p.drift || 0
+          steer: 0, brake: false, glow: p.boostTier ? 0.85 : 0, drift: p.drift || 0,
+          boostTier: p.boostTier || 0
         });
         void sp;
       }
@@ -425,6 +528,7 @@ window.Game = (function () {
       myCar: myView,
       cars: cars.map(c => ({ ...c, id: c.key })),
       boosting: G.boostAmt > 0.4,
+      boostTier: (myView && myView.boostTier) || (G.myCar && G.myCar.boostTier) || 0,
       raceTime: G.raceTime,
       state: G.state
     }, dt);
@@ -486,8 +590,25 @@ window.Game = (function () {
     UI.els['hud-time'].textContent = UI.fmtTime(G.raceTime * 1000);
     if (G.lastLapTime != null) UI.els['hud-lastlap'].textContent = UI.fmtTime(G.lastLapTime * 1000);
 
+    const nitro = mc.nitro != null ? mc.nitro : 1;
+    const tier = mc.boostTier || (nitro >= 0.92 ? 3 : nitro >= 0.55 ? 2 : 1);
     const nf = UI.els['nitro-fill'];
-    if (nf) nf.style.height = `${Math.round((mc.nitro != null ? mc.nitro : 1) * 100)}%`;
+    if (nf) {
+      nf.style.height = `${Math.round(nitro * 100)}%`;
+      nf.className = 'nitro-fill tier' + tier;
+    }
+    const chip = UI.els['boost-tier'];
+    if (chip) {
+      chip.className = 'boost-chip tier' + tier;
+      chip.textContent = 'BOOST ' + ['I', 'II', 'III'][tier - 1];
+    }
+
+    const st = G.skill;
+    if (UI.els['skill-score']) UI.els['skill-score'].textContent = st.score.toLocaleString('en-US');
+    if (UI.els['skill-chain']) {
+      UI.els['skill-chain'].textContent = 'x' + st.chain;
+      UI.els['skill-chain'].classList.toggle('hot', st.chain > 1);
+    }
 
     hudAcc++;
     if (hudAcc % 6 === 0 && G.track) {

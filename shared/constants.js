@@ -29,6 +29,14 @@
     boostThrust: 1.8
   };
 
+  /* Asphalt-style 3-tier nitro: blue → purple → orange.
+     A fuller bottle unlocks a stronger burst tier. */
+  const BOOST_TIERS = [
+    { top: 1.17, thrust: 1.50, drain: 0.20 },
+    { top: 1.30, thrust: 1.95, drain: 0.30 },
+    { top: 1.45, thrust: 2.40, drain: 0.44 }
+  ];
+
   const TRACK_HALF_WIDTH = 86;       // road half width in px
   const WALL_RESTITUTION = 0.32;
   const LAPS_DEFAULT = 3;
@@ -157,7 +165,7 @@
   };
 
   return {
-    TICK_RATE, SNAPSHOT_RATE, STEP, CAR, TRACKS,
+    TICK_RATE, SNAPSHOT_RATE, STEP, CAR, BOOST_TIERS, TRACKS,
     TRACK_HALF_WIDTH, WALL_RESTITUTION, LAPS_DEFAULT,
     MAX_PLAYERS, NAME_MAX, PALETTE
   };

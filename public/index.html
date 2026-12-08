@@ -44,6 +44,11 @@
           <span>مدل ماشین</span>
           <div class="car-picker" id="car-picker"></div>
         </div>
+        <div class="level-row">
+          <span class="lvl-badge" id="lvl-badge">LV 1</span>
+          <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+          <small id="xp-text">0 / 1000 XP</small>
+        </div>
         <button class="btn btn-hero" id="btn-profile-done">🏁 بزن بریم</button>
         <a class="gallery-link" href="cars.html" target="_blank" rel="noopener">🖼 دیدن همه‌ی ۱۶ ماشین در گالری</a>
       </div>
@@ -55,7 +60,7 @@
     <header class="brand small">
       <div class="brand-mark">🏁</div>
       <h1>GRAND<span>RACE</span>AUTO</h1>
-      <p class="tagline">مسابقه‌ی آنلاین ماشین — با هات‌سپات یا اینترنت</p>
+      <p class="tagline">🎪 جشنواره‌ی سرعت — مسابقه‌ی آنلاین با هات‌سپات یا اینترنت</p>
       <button class="btn btn-ghost tiny" id="btn-open-profile">👤 <span id="home-driver">راننده</span></button>
     </header>
 
@@ -176,6 +181,16 @@
         <div class="hud-box lastlap"><small>دور قبل</small><b id="hud-lastlap">--</b></div>
       </div>
 
+      <div class="skill-panel" id="skill-panel">
+        <div class="skill-head">
+          <small>SKILL</small>
+          <span class="skill-chain" id="skill-chain">x1</span>
+        </div>
+        <b class="skill-score" id="skill-score">0</b>
+      </div>
+
+      <div class="drift-pop" id="drift-pop"></div>
+
       <div class="hud-mid-right">
         <div class="pos-list" id="pos-list"></div>
         <div class="minimap-wrap"><canvas id="minimap" width="180" height="128"></canvas></div>
@@ -192,7 +207,8 @@
         </div>
 
         <div class="right-stack">
-          <div class="nitro"><div class="nitro-fill" id="nitro-fill"></div><span>NITRO</span></div>
+          <div class="boost-chip tier1" id="boost-tier">BOOST I</div>
+          <div class="nitro"><div class="nitro-fill tier1" id="nitro-fill"></div><span>NITRO</span></div>
           <div class="pips" id="pips"></div>
         </div>
       </div>
@@ -231,6 +247,7 @@
       <div class="card modal wide">
         <h2>🏆 نتیجه‌ی مسابقه</h2>
         <ol class="results" id="results"></ol>
+        <div class="res-summary" id="res-summary"></div>
         <div class="result-actions">
           <button class="btn btn-primary" id="btn-again">مسابقه‌ی دوباره</button>
           <button class="btn btn-ghost" id="btn-back-lobby">بازگشت به اتاق</button>
