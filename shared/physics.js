@@ -50,8 +50,11 @@
    * returns { turn, boosting } for effects
    */
   function stepCar(car, input, track, dt) {
-    const cos = Math.cos(car.angle);
-    const sin = Math.sin(car.angle);
+    // keep the frame the velocity was measured in: the car turns, but its
+    // momentum does not. That gap is what makes the car slide.
+    const a0 = car.angle;
+    const cos = Math.cos(a0);
+    const sin = Math.sin(a0);
     let vLong = car.vx * cos + car.vy * sin;
     let vLat = -car.vx * sin + car.vy * cos;
 
@@ -60,7 +63,8 @@
     // produces a NEGATIVE steer value = counter-clockwise rotation.
     // Canvas has y pointing DOWN, so on-screen LEFT = negative angle delta.
     const steerInput = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    const targetSteer = input.handbrake ? steerInput * 1.3 : steerInput;
+    // A handbrake flick should start a slide, not a spin: less lock, more slip.
+    const targetSteer = input.handbrake ? steerInput * 0.9 : steerInput;
     car.steer += (targetSteer - car.steer) * Math.min(1, dt * 14);
 
     const spd = Math.abs(vLong);
@@ -90,7 +94,7 @@
       (1 - Math.min(0.5, spd / (CAR.maxSpeed * 2.4)));
     const dir = vLong < -8 ? -1 : 1;
     const turn = car.steer * CAR.steerBase * steerFactor * dir *
-      (input.handbrake ? 1.45 : 1) * (boosting ? 0.92 : 1);
+      (input.handbrake ? 0.78 : 1) * (boosting ? 0.92 : 1);
     car.angle += turn * dt;
 
     const maxSpeed = CAR.maxSpeed * (boostCfg ? boostCfg.top : 1);
@@ -118,7 +122,7 @@
     vLong *= 1 - Math.min(0.5, Math.abs(turn) * 0.11 * dt);
 
     // ----- lateral grip (drifting when handbraking)
-    const baseGrip = input.handbrake ? 1.7 : 7.2;
+    const baseGrip = input.handbrake ? 1.3 : 9.0;
     const speedGrip = spd > 560 ? 0.82 : 1;
     vLat *= Math.exp(-baseGrip * speedGrip * dt);
 
@@ -133,8 +137,8 @@
     }
 
     // ----- back to world space & integrate
-    car.vx = vLong * Math.cos(car.angle) - vLat * Math.sin(car.angle);
-    car.vy = vLong * Math.sin(car.angle) + vLat * Math.cos(car.angle);
+    car.vx = vLong * Math.cos(a0) - vLat * Math.sin(a0);
+    car.vy = vLong * Math.sin(a0) + vLat * Math.cos(a0);
     car.x += car.vx * dt;
     car.y += car.vy * dt;
 

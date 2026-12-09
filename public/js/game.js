@@ -151,7 +151,7 @@ window.Game = (function () {
     const st = G.skill;
     const me = list.find(r => r.id === G.myId);
     const placeBonus = me && me.finished ? Math.max(0, 500 - (me.place - 1) * 80) : 60;
-    const xp = 120 + placeBonus + st.score;
+    const xp = 120 + placeBonus + Math.min(3000, Math.round(st.score * 0.5));
     let lvl = null;
     try {
       if (window.App && App.addXp) lvl = App.addXp(xp);
@@ -356,11 +356,11 @@ window.Game = (function () {
     const st = G.skill;
     const t = st.driftTime;
     st.driftTime = 0;
-    if (t < 0.55) { st.driftPeak = 0; return; }
+    if (t < 0.35) { st.driftPeak = 0; return; }
     const quality = Math.min(1, st.driftPeak / 260);
-    let pts = Math.round((55 + sp * 0.30) * t * (0.8 + quality * 0.9));
-    const perfect = t > 1.35 && quality > 0.3;
-    if (perfect) pts = Math.round(pts * 1.6);
+    let pts = Math.round((30 + sp * 0.12) * t * (0.7 + quality * 0.7));
+    const perfect = t > 1.2 && quality > 0.35;
+    if (perfect) pts = Math.round(pts * 1.5);
     st.chain = Math.min(9, st.chain + 1);
     st.chainTimer = 4.5;
     st.bestChain = Math.max(st.bestChain, st.chain);
@@ -440,7 +440,7 @@ window.Game = (function () {
         G.boostAmt += ((boosting ? 1 : 0) - G.boostAmt) * Math.min(1, dt * 8);
 
         // drift scoring: hold a slide, bank it when the car straightens out
-        if (vLat > 68 && sp > 165 && mc.bump < 0.2) {
+        if (vLat > 90 && sp > 200 && mc.bump < 0.2) {
           st.driftTime += dt;
           st.driftPeak = Math.max(st.driftPeak, vLat);
         } else if (st.driftTime > 0) {
@@ -514,7 +514,6 @@ window.Game = (function () {
           steer: 0, brake: false, glow: p.boostTier ? 0.85 : 0, drift: p.drift || 0,
           boostTier: p.boostTier || 0
         });
-        void sp;
       }
     }
 
@@ -657,7 +656,6 @@ window.Game = (function () {
     G.track = null;
     G.myCar = null;
     G.players.clear();
-    G.auth.clear();
     G.standings = [];
     G.myRaceDist = 0;
     G.lastMyDist = null;
