@@ -514,7 +514,6 @@ window.Game = (function () {
           steer: 0, brake: false, glow: p.boostTier ? 0.85 : 0, drift: p.drift || 0,
           boostTier: p.boostTier || 0
         });
-        void sp;
       }
     }
 
@@ -657,7 +656,6 @@ window.Game = (function () {
     G.track = null;
     G.myCar = null;
     G.players.clear();
-    G.auth.clear();
     G.standings = [];
     G.myRaceDist = 0;
     G.lastMyDist = null;

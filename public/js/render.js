@@ -546,6 +546,7 @@ window.Render = (function () {
     if (!force && state.track && state.track.id === track.id) return;
     state.track = track;
     state.world = getWorld(track);
+    if (window.Render3D) window.Render3D.reset();
     state.particles = [];
     state.skidMarks = [];
     const th = track.def.theme;
@@ -696,8 +697,9 @@ window.Render = (function () {
   function draw(ctx, w, h, view, dt) {
     const track = state.track;
     if (!track) return;
-    const q = Q();
     state.time += dt;
+    if (window.Render3D) { window.Render3D.draw(ctx, w, h, view, dt, state); return; }
+    const q = Q();
 
     const my = view.myCar;
     const cam = state.camera;
