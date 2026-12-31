@@ -1,0 +1,232 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &114
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 114}
+  m_Component:
+  - {fileID: 4}
+  - {fileID: 20}
+  - {fileID: 82}
+  m_Name: Main Camera
+  m_TagString: Main
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_IsPrimary: 1
+--- !u!4 &4
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 114}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -10}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Parent: {fileID: 0}
+  m_RootOrder: 0
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!20 &20
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 114}
+  m_Enabled: 1
+  m_ClearFlags: 1
+  m_BackgroundColor: {r: 0.196078, g: 0.215686, b: 0.270588, a: 1}
+  m_CullingMatrix:
+  - 1
+  - 0
+  - 0
+  - 0
+  - 0
+  - 1
+  - 0
+  - 0
+  - 0
+  - 0
+  - 1
+  - 0
+  - 0
+  - 0
+  - 0
+  - 1
+  m_ProjectionMatrix:
+  - 0.0217391
+  - 0
+  - 0
+  - 0
+  - 0
+  - 0.0217391
+  - 0
+  - 0
+  - 0
+  - 0
+  - -0.0020006
+  - 0
+  - 0
+  - 0
+  - -1.0006
+  - 1
+  m_ProjectionMatrixInverse:
+  - 46
+  - 0
+  - 0
+  - 0
+  - 0
+  - 46
+  - 0
+  - 0
+  - 0
+  - 0
+  - -499.85
+  - 0
+  - 0
+  - 0
+  - 0
+  - 1
+  m_Depth: -1
+  m_Orthographic: 1
+  m_OrthographicSize: 46
+  m_NearClipPlane: 0.3
+  m_FarClipPlane: 1000
+  m_FieldOfView: 60
+  m_DepthTextureMode: 0
+  m_RequiresDepthTexture: 0
+  m_RequiresOpaqueTexture: 0
+  m_AllowHDR: 0
+  m_AllowMSAA: 0
+  m_AllowAntiAliasing: 1
+  m_AllowMotionVectors: 1
+  m_AllowMultiSampledMotionVectors: 0
+  m_AllowLightProbes: 1
+  m_AllowOpaqueText: 0
+  m_RenderPath: 0
+  m_RenderingLayerMask: 4294967295
+  m_RenderingLayers: 0
+  m_RenderingLayersMask: 4294967295
+  m_Priority: 0
+  m_RenderQueue: -1
+  m_RenderQueueOverride: -1
+  m_RenderQueueOverrideMask: 4294967295
+  m_RenderQueueOverrideValue: 0
+  m_Cinematic: 0
+  m_ReflectionMode: 0
+  m_UseCustomRenderPipeline: 0
+  m_RenderTainted: 0
+  m_RenderTaintedMode: 0
+  m_GateBlendMode: 0
+  m_GateBlendFactor: 0
+  m_GateBlendColor: {r: 0, g: 0, b: 0, a: 1}
+  m_GateNearClip: 0
+  m_GateFarClip: 0
+  m_GateNearPlane: 0
+  m_GateFarPlane: 0
+  m_GateMask: 0
+  m_GateMaskDst: 0
+  m_GateMaskSrc: 0
+  m_GateMode: 0
+--- !u!82 &82
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 114}
+  m_Enabled: 1
+--- !u!122 &122
+SceneSettings:
+  m_AudioListener: {fileID: 82}
+  m_OcclusionCulling: 0
+  m_Environment: {fileID: 0}
+  m_Lightmaps: 0
+  m_LightmapMaxSize: 0
+  m_LightmapMaxResolution: 0
+  m_LightmapBakeResolution: 0
+  m_LightmapBakeTime: 0
+  m_BakedLightmaps: {fileID: 0}
+  m_LightProbes: 0
+  m_ReflectionProbes: 0
+  m_RenderSettings:
+    m_Shadows: 0
+    m_ShadowResolution: 0
+    m_ShadowCascades: 0
+    m_ShadowProjection: 0
+    m_ShadowNearPlaneOffset: 0
+    m_ShadowCascade2Split: 0.25
+    m_ShadowCascade4Split: {x: 0.067, y: 0.2, z: 0.467, w: 0.733}
+    m_ShadowCascadeCount: 0
+    m_ShadowCascadeBlur: 0
+    m_ShadowCascadeBlurRadius: 0
+    m_CustomRenderSettings:
+      m_Shadows: 0
+      m_ShadowResolution: 0
+      m_ShadowCascades: 0
+      m_ShadowProjection: 0
+      m_ShadowNearPlaneOffset: 0
+      m_ShadowCascade2Split: 0.25
+      m_ShadowCascade4Split: {x: 0.067, y: 0.2, z: 0.467, w: 0.733}
+      m_ShadowCascadeCount: 0
+      m_ShadowCascadeBlur: 0
+      m_ShadowCascadeBlurRadius: 0
+  m_LightmapSettings:
+    m_LightmapsMode: 0
+    m_LightmapResolution: 1024
+    m_LightmapMaxSize: 1024
+    m_Compression: 0
+    m_Lightmaps: {fileID: 0}
+    m_LightmapsCount: 0
+    m_LightmapsTextureWidth: 0
+    m_LightmapsTextureHeight: 0
+    m_LightmapsColorSpace: 0
+    m_LightmapsTextures: {fileID: 0}
+    m_LightmapsTexturesCount: 0
+    m_LightmapsTextureWidth: 0
+    m_LightmapsTextureHeight: 0
+    m_LightmapsColorSpace: 0
+    m_LightmapsTextures: {fileID: 0}
+  m_RenderSettings:
+    m_Shadows: 0
+    m_ShadowResolution: 0
+    m_ShadowCascades: 0
+    m_ShadowProjection: 0
+    m_ShadowNearPlaneOffset: 0
+    m_ShadowCascade2Split: 0.25
+    m_ShadowCascade4Split: {x: 0.067, y: 0.2, z: 0.467, w: 0.733}
+    m_ShadowCascadeCount: 0
+    m_ShadowCascadeBlur: 0
+    m_ShadowCascadeBlurRadius: 0
+    m_CustomRenderSettings:
+      m_Shadows: 0
+      m_ShadowResolution: 0
+      m_ShadowCascades: 0
+      m_ShadowProjection: 0
+      m_ShadowNearPlaneOffset: 0
+      m_ShadowCascade2Split: 0.25
+      m_ShadowCascade4Split: {x: 0.067, y: 0.2, z: 0.467, w: 0.733}
+      m_ShadowCascadeCount: 0
+      m_ShadowCascadeBlur: 0
+      m_ShadowCascadeBlurRadius: 0
+  m_LightmapSettings:
+    m_LightmapsMode: 0
+    m_LightmapResolution: 1024
+    m_LightmapMaxSize: 1024
+    m_Compression: 0
+    m_Lightmaps: {fileID: 0}
+    m_LightmapsCount: 0
+    m_LightmapsTextureWidth: 0
+    m_LightmapsTextureHeight: 0
+    m_LightmapsColorSpace: 0
+    m_LightmapsTextures: {fileID: 0}
+    m_LightmapsTexturesCount: 0
+    m_LightmapsTextureWidth: 0
+    m_LightmapsTextureHeight: 0
+    m_LightmapsColorSpace: 0
+    m_LightmapsTextures: {fileID: 0}

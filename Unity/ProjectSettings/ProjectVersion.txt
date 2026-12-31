@@ -1,0 +1,4 @@
+m_EditorVersion: 2022.3.17f1
+m_EditorVersionWithBuildNumber: 2022.3.17f1 (a8e6e3d39a5a)
+m_UnityVersion: 2022.3
+notHaveWorkspaceFile: true

@@ -1,0 +1,35 @@
+# Unity generated
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+
+# Visual Studio / VS Code
+/.vs/
+/.vscode/
+/.idea/
+
+# Builds
+/Build/
+/Builds/
+
+# Unity Memory Profiler
+/[Aa]ddon-*
+
+# Unity - specific
+/[Aa]ssets/[Bb]uild*/
+/[Aa]ssets/[Bb]uildings/*
+/[Aa]ssets/[Ff]low/*
+/[Aa]ssets/[Ll]ibrary/*
+
+# Memories
+/[Mm]emories/*
+
+# macOS
+.DS_Store
+
+# Misc
+*.csproj
+*.sln
+*.user
+*.unityproj
